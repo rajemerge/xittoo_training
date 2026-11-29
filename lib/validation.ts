@@ -50,12 +50,7 @@ export const registrationSchema = z.object({
   district: z.string().min(1, "Select your district"),
   municipality: z.string().min(1, "Select your municipality"),
 
-  address: z
-    .string()
-    .trim()
-    .min(2, "Enter your tole, street or ward no.")
-    .max(255)
-    .optional(),
+  address: z.string().trim().max(255).optional(),
 
   education: z.enum(EDUCATION_LEVELS, {
     message: "Select your education level",

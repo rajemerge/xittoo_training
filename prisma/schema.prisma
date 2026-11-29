@@ -15,6 +15,7 @@ enum Gender {
 
 enum Training {
   HOME_APPLIANCE
+  AC_HVAC
 }
 
 enum RegistrationStatus {

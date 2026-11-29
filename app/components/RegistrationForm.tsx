@@ -42,7 +42,10 @@ const provinces = provincesData as Province[];
 const districtsDataList = districtsData as District[];
 const localLevels = municipalitiesData as LocalLevel[];
 
-const TRAINING_OPTIONS = [{ value: "HOME_APPLIANCE", label: "Home Appliance" }];
+const TRAINING_OPTIONS = [
+  { value: "HOME_APPLIANCE", label: "Home Appliance (Banepa)" },
+  { value: "AC_HVAC", label: "AC/HVAC (Lokanthali, Thimi)" },
+];
 
 export default function RegistrationForm() {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -469,10 +472,14 @@ export default function RegistrationForm() {
           <select
             id="training"
             name="training"
-            defaultValue="HOME_APPLIANCE"
+            defaultValue=""
             className={inputClass("training")}
             {...a11y("training")}
           >
+            <option value="" disabled>
+              Select a training program
+            </option>
+
             {TRAINING_OPTIONS.map((item) => (
               <option key={item.value} value={item.value}>
                 {item.label}

@@ -19,7 +19,8 @@ export type Gender = (typeof Gender)[keyof typeof Gender]
 
 
 export const Training = {
-  HOME_APPLIANCE: 'HOME_APPLIANCE'
+  HOME_APPLIANCE: 'HOME_APPLIANCE',
+  AC_HVAC: 'AC_HVAC'
 } as const
 
 export type Training = (typeof Training)[keyof typeof Training]

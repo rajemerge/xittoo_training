@@ -50,6 +50,7 @@ export type RegistrationMinAggregateOutputType = {
   municipality: string | null
   address: string | null
   education: string | null
+  referralSource: string | null
   hasExperience: boolean | null
   experienceNote: string | null
   status: $Enums.RegistrationStatus | null
@@ -71,6 +72,7 @@ export type RegistrationMaxAggregateOutputType = {
   municipality: string | null
   address: string | null
   education: string | null
+  referralSource: string | null
   hasExperience: boolean | null
   experienceNote: string | null
   status: $Enums.RegistrationStatus | null
@@ -92,6 +94,7 @@ export type RegistrationCountAggregateOutputType = {
   municipality: number
   address: number
   education: number
+  referralSource: number
   hasExperience: number
   experienceNote: number
   status: number
@@ -125,6 +128,7 @@ export type RegistrationMinAggregateInputType = {
   municipality?: true
   address?: true
   education?: true
+  referralSource?: true
   hasExperience?: true
   experienceNote?: true
   status?: true
@@ -146,6 +150,7 @@ export type RegistrationMaxAggregateInputType = {
   municipality?: true
   address?: true
   education?: true
+  referralSource?: true
   hasExperience?: true
   experienceNote?: true
   status?: true
@@ -167,6 +172,7 @@ export type RegistrationCountAggregateInputType = {
   municipality?: true
   address?: true
   education?: true
+  referralSource?: true
   hasExperience?: true
   experienceNote?: true
   status?: true
@@ -275,6 +281,7 @@ export type RegistrationGroupByOutputType = {
   municipality: string
   address: string | null
   education: string
+  referralSource: string | null
   hasExperience: boolean
   experienceNote: string | null
   status: $Enums.RegistrationStatus
@@ -319,6 +326,7 @@ export type RegistrationWhereInput = {
   municipality?: Prisma.StringFilter<"Registration"> | string
   address?: Prisma.StringNullableFilter<"Registration"> | string | null
   education?: Prisma.StringFilter<"Registration"> | string
+  referralSource?: Prisma.StringNullableFilter<"Registration"> | string | null
   hasExperience?: Prisma.BoolFilter<"Registration"> | boolean
   experienceNote?: Prisma.StringNullableFilter<"Registration"> | string | null
   status?: Prisma.EnumRegistrationStatusFilter<"Registration"> | $Enums.RegistrationStatus
@@ -340,6 +348,7 @@ export type RegistrationOrderByWithRelationInput = {
   municipality?: Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   education?: Prisma.SortOrder
+  referralSource?: Prisma.SortOrderInput | Prisma.SortOrder
   hasExperience?: Prisma.SortOrder
   experienceNote?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -365,6 +374,7 @@ export type RegistrationWhereUniqueInput = Prisma.AtLeast<{
   municipality?: Prisma.StringFilter<"Registration"> | string
   address?: Prisma.StringNullableFilter<"Registration"> | string | null
   education?: Prisma.StringFilter<"Registration"> | string
+  referralSource?: Prisma.StringNullableFilter<"Registration"> | string | null
   hasExperience?: Prisma.BoolFilter<"Registration"> | boolean
   experienceNote?: Prisma.StringNullableFilter<"Registration"> | string | null
   status?: Prisma.EnumRegistrationStatusFilter<"Registration"> | $Enums.RegistrationStatus
@@ -386,6 +396,7 @@ export type RegistrationOrderByWithAggregationInput = {
   municipality?: Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   education?: Prisma.SortOrder
+  referralSource?: Prisma.SortOrderInput | Prisma.SortOrder
   hasExperience?: Prisma.SortOrder
   experienceNote?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -415,6 +426,7 @@ export type RegistrationScalarWhereWithAggregatesInput = {
   municipality?: Prisma.StringWithAggregatesFilter<"Registration"> | string
   address?: Prisma.StringNullableWithAggregatesFilter<"Registration"> | string | null
   education?: Prisma.StringWithAggregatesFilter<"Registration"> | string
+  referralSource?: Prisma.StringNullableWithAggregatesFilter<"Registration"> | string | null
   hasExperience?: Prisma.BoolWithAggregatesFilter<"Registration"> | boolean
   experienceNote?: Prisma.StringNullableWithAggregatesFilter<"Registration"> | string | null
   status?: Prisma.EnumRegistrationStatusWithAggregatesFilter<"Registration"> | $Enums.RegistrationStatus
@@ -435,6 +447,7 @@ export type RegistrationCreateInput = {
   municipality: string
   address?: string | null
   education: string
+  referralSource?: string | null
   hasExperience?: boolean
   experienceNote?: string | null
   status?: $Enums.RegistrationStatus
@@ -456,6 +469,7 @@ export type RegistrationUncheckedCreateInput = {
   municipality: string
   address?: string | null
   education: string
+  referralSource?: string | null
   hasExperience?: boolean
   experienceNote?: string | null
   status?: $Enums.RegistrationStatus
@@ -476,6 +490,7 @@ export type RegistrationUpdateInput = {
   municipality?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.StringFieldUpdateOperationsInput | string
+  referralSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasExperience?: Prisma.BoolFieldUpdateOperationsInput | boolean
   experienceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
@@ -497,6 +512,7 @@ export type RegistrationUncheckedUpdateInput = {
   municipality?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.StringFieldUpdateOperationsInput | string
+  referralSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasExperience?: Prisma.BoolFieldUpdateOperationsInput | boolean
   experienceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
@@ -518,6 +534,7 @@ export type RegistrationCreateManyInput = {
   municipality: string
   address?: string | null
   education: string
+  referralSource?: string | null
   hasExperience?: boolean
   experienceNote?: string | null
   status?: $Enums.RegistrationStatus
@@ -538,6 +555,7 @@ export type RegistrationUpdateManyMutationInput = {
   municipality?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.StringFieldUpdateOperationsInput | string
+  referralSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasExperience?: Prisma.BoolFieldUpdateOperationsInput | boolean
   experienceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
@@ -559,6 +577,7 @@ export type RegistrationUncheckedUpdateManyInput = {
   municipality?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   education?: Prisma.StringFieldUpdateOperationsInput | string
+  referralSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasExperience?: Prisma.BoolFieldUpdateOperationsInput | boolean
   experienceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
@@ -586,6 +605,7 @@ export type RegistrationCountOrderByAggregateInput = {
   municipality?: Prisma.SortOrder
   address?: Prisma.SortOrder
   education?: Prisma.SortOrder
+  referralSource?: Prisma.SortOrder
   hasExperience?: Prisma.SortOrder
   experienceNote?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -612,6 +632,7 @@ export type RegistrationMaxOrderByAggregateInput = {
   municipality?: Prisma.SortOrder
   address?: Prisma.SortOrder
   education?: Prisma.SortOrder
+  referralSource?: Prisma.SortOrder
   hasExperience?: Prisma.SortOrder
   experienceNote?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -633,6 +654,7 @@ export type RegistrationMinOrderByAggregateInput = {
   municipality?: Prisma.SortOrder
   address?: Prisma.SortOrder
   education?: Prisma.SortOrder
+  referralSource?: Prisma.SortOrder
   hasExperience?: Prisma.SortOrder
   experienceNote?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -697,6 +719,7 @@ export type RegistrationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   municipality?: boolean
   address?: boolean
   education?: boolean
+  referralSource?: boolean
   hasExperience?: boolean
   experienceNote?: boolean
   status?: boolean
@@ -720,6 +743,7 @@ export type RegistrationSelectScalar = {
   municipality?: boolean
   address?: boolean
   education?: boolean
+  referralSource?: boolean
   hasExperience?: boolean
   experienceNote?: boolean
   status?: boolean
@@ -727,7 +751,7 @@ export type RegistrationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type RegistrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "registrationNo" | "training" | "fullName" | "phone" | "email" | "age" | "gender" | "province" | "district" | "municipality" | "address" | "education" | "hasExperience" | "experienceNote" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["registration"]>
+export type RegistrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "registrationNo" | "training" | "fullName" | "phone" | "email" | "age" | "gender" | "province" | "district" | "municipality" | "address" | "education" | "referralSource" | "hasExperience" | "experienceNote" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["registration"]>
 
 export type $RegistrationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Registration"
@@ -746,6 +770,7 @@ export type $RegistrationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     municipality: string
     address: string | null
     education: string
+    referralSource: string | null
     hasExperience: boolean
     experienceNote: string | null
     status: $Enums.RegistrationStatus
@@ -1133,6 +1158,7 @@ export interface RegistrationFieldRefs {
   readonly municipality: Prisma.FieldRef<"Registration", 'String'>
   readonly address: Prisma.FieldRef<"Registration", 'String'>
   readonly education: Prisma.FieldRef<"Registration", 'String'>
+  readonly referralSource: Prisma.FieldRef<"Registration", 'String'>
   readonly hasExperience: Prisma.FieldRef<"Registration", 'Boolean'>
   readonly experienceNote: Prisma.FieldRef<"Registration", 'String'>
   readonly status: Prisma.FieldRef<"Registration", 'RegistrationStatus'>

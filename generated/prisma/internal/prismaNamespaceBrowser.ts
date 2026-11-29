@@ -84,6 +84,7 @@ export const RegistrationScalarFieldEnum = {
   municipality: 'municipality',
   address: 'address',
   education: 'education',
+  referralSource: 'referralSource',
   hasExperience: 'hasExperience',
   experienceNote: 'experienceNote',
   status: 'status',
@@ -120,6 +121,7 @@ export const RegistrationOrderByRelevanceFieldEnum = {
   municipality: 'municipality',
   address: 'address',
   education: 'education',
+  referralSource: 'referralSource',
   experienceNote: 'experienceNote'
 } as const
 
