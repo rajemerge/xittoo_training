@@ -7,15 +7,80 @@ datasource db {
   provider = "mysql"
 }
 
+model Registration {
+  id             Int                    @id @default(autoincrement())
+  registrationNo String                 @unique @db.VarChar(20)
+  fullName       String                 @db.VarChar(120)
+  phone          String                 @unique @db.VarChar(15)
+  email          String?
+  age            Int
+  gender         Gender
+  province       String                 @db.VarChar(40)
+  district       String                 @db.VarChar(40)
+  municipality   String                 @db.VarChar(100)
+  address        String?                @db.VarChar(255)
+  education      String                 @db.VarChar(80)
+  referralSource String?                @db.VarChar(150)
+  hasExperience  Boolean                @default(false)
+  experienceNote String?                @db.Text
+  status         RegistrationStatus     @default(PENDING)
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  trainings      RegistrationTraining[]
+
+  @@index([status])
+  @@index([district])
+  @@index([createdAt])
+}
+
+model Training {
+  id          Int                @id @default(autoincrement())
+  name        String             @db.VarChar(150)
+  description String?            @db.VarChar(255)
+  duration    String?            @db.VarChar(60)
+  isActive    Boolean            @default(true)
+  sortOrder   Int                @default(0)
+  locations   TrainingLocation[]
+}
+
+model Location {
+  id        Int                @id @default(autoincrement())
+  name      String             @db.VarChar(120)
+  address   String?            @db.VarChar(255)
+  isActive  Boolean            @default(true)
+  sortOrder Int                @default(0)
+  trainings TrainingLocation[]
+}
+
+model TrainingLocation {
+  trainingId    Int
+  locationId    Int
+  isActive      Boolean                @default(true)
+  registrations RegistrationTraining[]
+  location      Location               @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  training      Training               @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+
+  @@id([trainingId, locationId])
+  @@index([locationId])
+}
+
+model RegistrationTraining {
+  id               Int              @id @default(autoincrement())
+  registrationId   Int
+  trainingId       Int
+  locationId       Int
+  createdAt        DateTime         @default(now())
+  registration     Registration     @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  trainingLocation TrainingLocation @relation(fields: [trainingId, locationId], references: [trainingId, locationId])
+
+  @@unique([registrationId, trainingId])
+  @@index([trainingId, locationId])
+}
+
 enum Gender {
   MALE
   FEMALE
   OTHER
-}
-
-enum Training {
-  HOME_APPLIANCE
-  AC_HVAC
 }
 
 enum RegistrationStatus {
@@ -23,31 +88,4 @@ enum RegistrationStatus {
   SHORTLISTED
   SELECTED
   REJECTED
-}
-
-model Registration {
-  id             Int                @id @default(autoincrement())
-  registrationNo String             @unique @db.VarChar(20)
-  training       Training           @default(HOME_APPLIANCE)
-  fullName       String             @db.VarChar(120)
-  phone          String             @unique @db.VarChar(15)
-  email          String?            @db.VarChar(191)
-  age            Int
-  gender         Gender
-  province       String             @db.VarChar(40)
-  district       String             @db.VarChar(40)
-  municipality   String             @db.VarChar(100)
-  address        String?             @db.VarChar(255) 
-  education      String             @db.VarChar(80)
-  referralSource String? @db.VarChar(150)
-  hasExperience  Boolean            @default(false)
-  experienceNote String?            @db.Text
-  status         RegistrationStatus @default(PENDING)
-  createdAt      DateTime           @default(now())
-  updatedAt      DateTime           @updatedAt
-
-  @@index([status])
-  @@index([training])
-  @@index([district])
-  @@index([createdAt])
 }

@@ -9,4 +9,8 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Registration'
+export type * from './models/Training'
+export type * from './models/Location'
+export type * from './models/TrainingLocation'
+export type * from './models/RegistrationTraining'
 export type * from './commonInputTypes'

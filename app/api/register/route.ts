@@ -6,7 +6,7 @@ import { registrationSchema, toFieldErrors } from "@/lib/validation";
 function generateRegistrationNo(id: number) {
   const year = new Date().getFullYear();
 
-  return `XT-HA-${year}-${String(id).padStart(3, "0")}`;
+  return `XT-${year}-${String(id).padStart(3, "0")}`;
 }
 
 async function verifyCaptcha(token: string) {
@@ -65,6 +65,32 @@ export async function POST(req: Request) {
     return NextResponse.json({ id: 0 }, { status: 201 });
   }
 
+  const offered = await prisma.trainingLocation.count({
+    where: {
+      isActive: true,
+      training: { isActive: true },
+      location: { isActive: true },
+      OR: d.trainings.map((t) => ({
+        trainingId: t.training_id,
+        locationId: t.location_id,
+      })),
+    },
+  });
+
+  if (offered !== d.trainings.length) {
+    return NextResponse.json(
+      {
+        message:
+          "One of the selected trainings is not available at the chosen location. Please review your choices.",
+        errors: {
+          trainings:
+            "A selected location is not available for its training. Please choose again.",
+        },
+      },
+      { status: 422 },
+    );
+  }
+
   if (!d.captchaToken) {
     return NextResponse.json(
       { message: "Please complete the CAPTCHA." },
@@ -87,7 +113,6 @@ export async function POST(req: Request) {
     const created = await prisma.$transaction(async (tx) => {
       const registration = await tx.registration.create({
         data: {
-          training: d.training,
           fullName: d.fullName,
           phone: d.phone,
           email: d.email || null,
@@ -102,6 +127,13 @@ export async function POST(req: Request) {
           experienceNote: d.hasExperience ? d.experienceNote || null : null,
 
           registrationNo: crypto.randomUUID().replace(/-/g, "").slice(0, 20),
+
+          trainings: {
+            create: d.trainings.map((t) => ({
+              trainingId: t.training_id,
+              locationId: t.location_id,
+            })),
+          },
         },
         select: {
           id: true,
@@ -145,6 +177,19 @@ export async function POST(req: Request) {
           },
         },
         { status: 409 },
+      );
+    }
+
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2003"
+    ) {
+      return NextResponse.json(
+        {
+          message: "A selected training or location is no longer available.",
+          errors: { trainings: "Please choose again." },
+        },
+        { status: 422 },
       );
     }
 

@@ -51,7 +51,11 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  Registration: 'Registration'
+  Registration: 'Registration',
+  Training: 'Training',
+  Location: 'Location',
+  TrainingLocation: 'TrainingLocation',
+  RegistrationTraining: 'RegistrationTraining'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -73,7 +77,6 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const RegistrationScalarFieldEnum = {
   id: 'id',
   registrationNo: 'registrationNo',
-  training: 'training',
   fullName: 'fullName',
   phone: 'phone',
   email: 'email',
@@ -93,6 +96,49 @@ export const RegistrationScalarFieldEnum = {
 } as const
 
 export type RegistrationScalarFieldEnum = (typeof RegistrationScalarFieldEnum)[keyof typeof RegistrationScalarFieldEnum]
+
+
+export const TrainingScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  duration: 'duration',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder'
+} as const
+
+export type TrainingScalarFieldEnum = (typeof TrainingScalarFieldEnum)[keyof typeof TrainingScalarFieldEnum]
+
+
+export const LocationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  address: 'address',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder'
+} as const
+
+export type LocationScalarFieldEnum = (typeof LocationScalarFieldEnum)[keyof typeof LocationScalarFieldEnum]
+
+
+export const TrainingLocationScalarFieldEnum = {
+  trainingId: 'trainingId',
+  locationId: 'locationId',
+  isActive: 'isActive'
+} as const
+
+export type TrainingLocationScalarFieldEnum = (typeof TrainingLocationScalarFieldEnum)[keyof typeof TrainingLocationScalarFieldEnum]
+
+
+export const RegistrationTrainingScalarFieldEnum = {
+  id: 'id',
+  registrationId: 'registrationId',
+  trainingId: 'trainingId',
+  locationId: 'locationId',
+  createdAt: 'createdAt'
+} as const
+
+export type RegistrationTrainingScalarFieldEnum = (typeof RegistrationTrainingScalarFieldEnum)[keyof typeof RegistrationTrainingScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -126,4 +172,21 @@ export const RegistrationOrderByRelevanceFieldEnum = {
 } as const
 
 export type RegistrationOrderByRelevanceFieldEnum = (typeof RegistrationOrderByRelevanceFieldEnum)[keyof typeof RegistrationOrderByRelevanceFieldEnum]
+
+
+export const TrainingOrderByRelevanceFieldEnum = {
+  name: 'name',
+  description: 'description',
+  duration: 'duration'
+} as const
+
+export type TrainingOrderByRelevanceFieldEnum = (typeof TrainingOrderByRelevanceFieldEnum)[keyof typeof TrainingOrderByRelevanceFieldEnum]
+
+
+export const LocationOrderByRelevanceFieldEnum = {
+  name: 'name',
+  address: 'address'
+} as const
+
+export type LocationOrderByRelevanceFieldEnum = (typeof LocationOrderByRelevanceFieldEnum)[keyof typeof LocationOrderByRelevanceFieldEnum]
 

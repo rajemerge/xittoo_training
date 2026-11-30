@@ -1,5 +1,49 @@
+import { Suspense } from "react";
 import Image from "next/image";
+import { connection } from "next/server";
 import RegistrationForm from "./components/RegistrationForm";
+import { getTrainingOptions } from "@/lib/trainings";
+
+async function RegistrationFormLoader() {
+  await connection();
+
+  let trainings;
+
+  try {
+    trainings = await getTrainingOptions();
+  } catch (err) {
+    console.error("Loading trainings failed:", err);
+  }
+
+  if (trainings === undefined) {
+    return (
+      <div
+        className="rounded-2xl border border-[#d6e3f3] border-t-[7px] border-t-[#ffd60a] bg-white p-6 shadow-xl shadow-blue-900/10"
+        role="alert"
+      >
+        <h2 className="text-2xl font-bold text-[#052f6b]">Please try again</h2>
+        <p className="mt-2 text-sm text-[#3a4d6b]">
+          We could not load the training list right now. Refresh the page in a
+          moment.
+        </p>
+      </div>
+    );
+  }
+
+  return <RegistrationForm trainings={trainings} />;
+}
+
+function FormSkeleton() {
+  return (
+    <div className="space-y-4 rounded-2xl border border-[#d6e3f3] border-t-[7px] border-t-[#ffd60a] bg-white p-6 shadow-xl shadow-blue-900/10">
+      <div className="h-9 w-3/4 animate-pulse rounded bg-blue-100" />
+
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="h-11 animate-pulse rounded-xl bg-slate-100" />
+      ))}
+    </div>
+  );
+}
 
 export default function Page() {
   return (
@@ -21,7 +65,9 @@ export default function Page() {
           className="min-w-0 lg:sticky lg:top-6"
           aria-labelledby="form-title"
         >
-          <RegistrationForm />
+          <Suspense fallback={<FormSkeleton />}>
+            <RegistrationFormLoader />
+          </Suspense>
         </section>
       </div>
     </main>

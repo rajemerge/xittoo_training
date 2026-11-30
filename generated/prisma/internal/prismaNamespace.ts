@@ -397,7 +397,11 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
-  Registration: 'Registration'
+  Registration: 'Registration',
+  Training: 'Training',
+  Location: 'Location',
+  TrainingLocation: 'TrainingLocation',
+  RegistrationTraining: 'RegistrationTraining'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -413,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "registration"
+    modelProps: "registration" | "training" | "location" | "trainingLocation" | "registrationTraining"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -483,6 +487,270 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Training: {
+      payload: Prisma.$TrainingPayload<ExtArgs>
+      fields: Prisma.TrainingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TrainingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TrainingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingPayload>
+        }
+        findFirst: {
+          args: Prisma.TrainingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TrainingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingPayload>
+        }
+        findMany: {
+          args: Prisma.TrainingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingPayload>[]
+        }
+        create: {
+          args: Prisma.TrainingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingPayload>
+        }
+        createMany: {
+          args: Prisma.TrainingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.TrainingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingPayload>
+        }
+        update: {
+          args: Prisma.TrainingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingPayload>
+        }
+        deleteMany: {
+          args: Prisma.TrainingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TrainingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.TrainingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingPayload>
+        }
+        aggregate: {
+          args: Prisma.TrainingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTraining>
+        }
+        groupBy: {
+          args: Prisma.TrainingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrainingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TrainingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrainingCountAggregateOutputType> | number
+        }
+      }
+    }
+    Location: {
+      payload: Prisma.$LocationPayload<ExtArgs>
+      fields: Prisma.LocationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LocationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LocationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LocationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LocationPayload>
+        }
+        findFirst: {
+          args: Prisma.LocationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LocationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LocationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LocationPayload>
+        }
+        findMany: {
+          args: Prisma.LocationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LocationPayload>[]
+        }
+        create: {
+          args: Prisma.LocationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LocationPayload>
+        }
+        createMany: {
+          args: Prisma.LocationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LocationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LocationPayload>
+        }
+        update: {
+          args: Prisma.LocationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LocationPayload>
+        }
+        deleteMany: {
+          args: Prisma.LocationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LocationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LocationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LocationPayload>
+        }
+        aggregate: {
+          args: Prisma.LocationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLocation>
+        }
+        groupBy: {
+          args: Prisma.LocationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LocationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LocationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LocationCountAggregateOutputType> | number
+        }
+      }
+    }
+    TrainingLocation: {
+      payload: Prisma.$TrainingLocationPayload<ExtArgs>
+      fields: Prisma.TrainingLocationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TrainingLocationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingLocationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TrainingLocationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingLocationPayload>
+        }
+        findFirst: {
+          args: Prisma.TrainingLocationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingLocationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TrainingLocationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingLocationPayload>
+        }
+        findMany: {
+          args: Prisma.TrainingLocationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingLocationPayload>[]
+        }
+        create: {
+          args: Prisma.TrainingLocationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingLocationPayload>
+        }
+        createMany: {
+          args: Prisma.TrainingLocationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.TrainingLocationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingLocationPayload>
+        }
+        update: {
+          args: Prisma.TrainingLocationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingLocationPayload>
+        }
+        deleteMany: {
+          args: Prisma.TrainingLocationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TrainingLocationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.TrainingLocationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrainingLocationPayload>
+        }
+        aggregate: {
+          args: Prisma.TrainingLocationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTrainingLocation>
+        }
+        groupBy: {
+          args: Prisma.TrainingLocationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrainingLocationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TrainingLocationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrainingLocationCountAggregateOutputType> | number
+        }
+      }
+    }
+    RegistrationTraining: {
+      payload: Prisma.$RegistrationTrainingPayload<ExtArgs>
+      fields: Prisma.RegistrationTrainingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RegistrationTrainingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationTrainingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RegistrationTrainingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationTrainingPayload>
+        }
+        findFirst: {
+          args: Prisma.RegistrationTrainingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationTrainingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RegistrationTrainingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationTrainingPayload>
+        }
+        findMany: {
+          args: Prisma.RegistrationTrainingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationTrainingPayload>[]
+        }
+        create: {
+          args: Prisma.RegistrationTrainingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationTrainingPayload>
+        }
+        createMany: {
+          args: Prisma.RegistrationTrainingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.RegistrationTrainingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationTrainingPayload>
+        }
+        update: {
+          args: Prisma.RegistrationTrainingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationTrainingPayload>
+        }
+        deleteMany: {
+          args: Prisma.RegistrationTrainingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RegistrationTrainingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.RegistrationTrainingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationTrainingPayload>
+        }
+        aggregate: {
+          args: Prisma.RegistrationTrainingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRegistrationTraining>
+        }
+        groupBy: {
+          args: Prisma.RegistrationTrainingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistrationTrainingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RegistrationTrainingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistrationTrainingCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -525,7 +793,6 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const RegistrationScalarFieldEnum = {
   id: 'id',
   registrationNo: 'registrationNo',
-  training: 'training',
   fullName: 'fullName',
   phone: 'phone',
   email: 'email',
@@ -545,6 +812,49 @@ export const RegistrationScalarFieldEnum = {
 } as const
 
 export type RegistrationScalarFieldEnum = (typeof RegistrationScalarFieldEnum)[keyof typeof RegistrationScalarFieldEnum]
+
+
+export const TrainingScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  duration: 'duration',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder'
+} as const
+
+export type TrainingScalarFieldEnum = (typeof TrainingScalarFieldEnum)[keyof typeof TrainingScalarFieldEnum]
+
+
+export const LocationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  address: 'address',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder'
+} as const
+
+export type LocationScalarFieldEnum = (typeof LocationScalarFieldEnum)[keyof typeof LocationScalarFieldEnum]
+
+
+export const TrainingLocationScalarFieldEnum = {
+  trainingId: 'trainingId',
+  locationId: 'locationId',
+  isActive: 'isActive'
+} as const
+
+export type TrainingLocationScalarFieldEnum = (typeof TrainingLocationScalarFieldEnum)[keyof typeof TrainingLocationScalarFieldEnum]
+
+
+export const RegistrationTrainingScalarFieldEnum = {
+  id: 'id',
+  registrationId: 'registrationId',
+  trainingId: 'trainingId',
+  locationId: 'locationId',
+  createdAt: 'createdAt'
+} as const
+
+export type RegistrationTrainingScalarFieldEnum = (typeof RegistrationTrainingScalarFieldEnum)[keyof typeof RegistrationTrainingScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -580,6 +890,23 @@ export const RegistrationOrderByRelevanceFieldEnum = {
 export type RegistrationOrderByRelevanceFieldEnum = (typeof RegistrationOrderByRelevanceFieldEnum)[keyof typeof RegistrationOrderByRelevanceFieldEnum]
 
 
+export const TrainingOrderByRelevanceFieldEnum = {
+  name: 'name',
+  description: 'description',
+  duration: 'duration'
+} as const
+
+export type TrainingOrderByRelevanceFieldEnum = (typeof TrainingOrderByRelevanceFieldEnum)[keyof typeof TrainingOrderByRelevanceFieldEnum]
+
+
+export const LocationOrderByRelevanceFieldEnum = {
+  name: 'name',
+  address: 'address'
+} as const
+
+export type LocationOrderByRelevanceFieldEnum = (typeof LocationOrderByRelevanceFieldEnum)[keyof typeof LocationOrderByRelevanceFieldEnum]
+
+
 
 /**
  * Field references
@@ -597,13 +924,6 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'String'
  */
 export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String'>
-    
-
-
-/**
- * Reference to a field of type 'Training'
- */
-export type EnumTrainingFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Training'>
     
 
 
@@ -793,6 +1113,10 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   registration?: Prisma.RegistrationOmit
+  training?: Prisma.TrainingOmit
+  location?: Prisma.LocationOmit
+  trainingLocation?: Prisma.TrainingLocationOmit
+  registrationTraining?: Prisma.RegistrationTrainingOmit
 }
 
 /* Types for Logging */

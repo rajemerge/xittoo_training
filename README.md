@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Xittoo Sewa – Free Technician Training registration
 
-## Getting Started
+Next.js + Prisma 7 + MySQL. Registration form, admin dashboard (`/admin/login`), Cloudflare Turnstile captcha.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install            # also runs `prisma generate`
+cp .env.example .env   # fill in DATABASE_URL, Turnstile keys and the ADMIN_* values you already use
+npm run db:push        # creates the tables (new database only, see "Upgrading" for an existing one)
+mysql -u USER -p DATABASE < prisma/sql/seed_catalogue.sql   # starting trainings + locations
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Trainings and locations
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+A person can register for several trainings, and picks exactly one location for each of them.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Table | Purpose |
+| --- | --- |
+| `Training` | A training program (`id` is a readable code, e.g. `home-appliance`, `ac-hvac`). |
+| `Location` | A place (`banepa`, `lokanthali-thimi`, ...). |
+| `TrainingLocation` | Which locations offer which training. Set `isActive` to `false` to close one. |
+| `RegistrationTraining` | One row per training a person picked, with the ONE location chosen for it. |
 
-## Learn More
+- The form shows the trainings from the database as checkboxes. Ticking one shows its own radio buttons with its locations,
+  and every training keeps an independent choice.
+- `RegistrationTraining` is unique on (registration, training), so a training can never have two locations. A composite foreign key to
+  `TrainingLocation` means a location can only be saved for a training that is really offered there.
+- To add a training, a location, or one more location for a training, insert rows (see the comments at the bottom of
+  `prisma/sql/seed_catalogue.sql`, or use `npm run db:studio`). It shows on the form immediately.
+  A training only appears when it has at least one active location.
 
-To learn more about Next.js, take a look at the following resources:
+### Request / response
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`GET /api/trainings` returns what the form shows:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```json
+{ "trainings": [ { "id": "home-appliance", "name": "Home Appliance Repair & Maintenance", "duration": "2 months",
+                    "locations": [ { "id": "banepa", "name": "Banepa", "address": "Kavrepalanchok" } ] } ] }
+```
 
-## Deploy on Vercel
+`POST /api/register` receives the usual personal fields plus:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```json
+{ "trainings": [ { "training_id": "home-appliance", "location_id": "banepa" },
+                 { "training_id": "ac-hvac", "location_id": "lokanthali-thimi" } ] }
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Upgrading an existing database (one training per registration -> many, one location each)
+
+Your existing registrations are kept: `HOME_APPLIANCE` becomes Home Appliance at Banepa, and `AC_HVAC` becomes AC / HVAC at Lokanthali, Thimi.
+
+```bash
+mysqldump -u USER -p DATABASE > backup.sql                                         # 1. back up
+mysql -u USER -p DATABASE < prisma/sql/migrate_to_multi_training.sql               # 2. migrate (prints two numbers that must match)
+npx prisma generate                                                                # 3. regenerate the client
+npm run db:push                                                                    # 4. optional: reconciles index names, changes no data
+```
+
+The SQL file only drops the old `training` column after copying every registration into `RegistrationTraining`.

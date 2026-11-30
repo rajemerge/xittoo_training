@@ -40,13 +40,6 @@ export type StringFilter<$PrismaModel = never> = {
   not?: Prisma.NestedStringFilter<$PrismaModel> | string
 }
 
-export type EnumTrainingFilter<$PrismaModel = never> = {
-  equals?: $Enums.Training | Prisma.EnumTrainingFieldRefInput<$PrismaModel>
-  in?: $Enums.Training[]
-  notIn?: $Enums.Training[]
-  not?: Prisma.NestedEnumTrainingFilter<$PrismaModel> | $Enums.Training
-}
-
 export type StringNullableFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
   in?: string[] | null
@@ -129,16 +122,6 @@ export type StringWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedStringFilter<$PrismaModel>
   _max?: Prisma.NestedStringFilter<$PrismaModel>
-}
-
-export type EnumTrainingWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Training | Prisma.EnumTrainingFieldRefInput<$PrismaModel>
-  in?: $Enums.Training[]
-  notIn?: $Enums.Training[]
-  not?: Prisma.NestedEnumTrainingWithAggregatesFilter<$PrismaModel> | $Enums.Training
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumTrainingFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumTrainingFilter<$PrismaModel>
 }
 
 export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -225,13 +208,6 @@ export type NestedStringFilter<$PrismaModel = never> = {
   endsWith?: string | Prisma.StringFieldRefInput<$PrismaModel>
   search?: string
   not?: Prisma.NestedStringFilter<$PrismaModel> | string
-}
-
-export type NestedEnumTrainingFilter<$PrismaModel = never> = {
-  equals?: $Enums.Training | Prisma.EnumTrainingFieldRefInput<$PrismaModel>
-  in?: $Enums.Training[]
-  notIn?: $Enums.Training[]
-  not?: Prisma.NestedEnumTrainingFilter<$PrismaModel> | $Enums.Training
 }
 
 export type NestedStringNullableFilter<$PrismaModel = never> = {
@@ -322,16 +298,6 @@ export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedStringFilter<$PrismaModel>
   _max?: Prisma.NestedStringFilter<$PrismaModel>
-}
-
-export type NestedEnumTrainingWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Training | Prisma.EnumTrainingFieldRefInput<$PrismaModel>
-  in?: $Enums.Training[]
-  notIn?: $Enums.Training[]
-  not?: Prisma.NestedEnumTrainingWithAggregatesFilter<$PrismaModel> | $Enums.Training
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumTrainingFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumTrainingFilter<$PrismaModel>
 }
 
 export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {

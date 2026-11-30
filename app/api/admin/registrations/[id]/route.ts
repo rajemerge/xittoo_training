@@ -1,13 +1,18 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { flattenTrainings, registrationTrainingsInclude } from "@/lib/registration-trainings";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await isAdminAuthenticated())) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   const { id } = await params;
-  const registration = await prisma.registration.findUnique({ where: { id: Number(id) } });
+  const registration = await prisma.registration.findUnique({
+    where: { id: Number(id) },
+    include: { trainings: registrationTrainingsInclude },
+  });
   if (!registration) return NextResponse.json({ message: "Registration not found." }, { status: 404 });
-  return NextResponse.json(registration);
+  const { trainings, ...rest } = registration;
+  return NextResponse.json({ ...rest, trainings: flattenTrainings(trainings) });
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {

@@ -39,7 +39,6 @@ export type RegistrationSumAggregateOutputType = {
 export type RegistrationMinAggregateOutputType = {
   id: number | null
   registrationNo: string | null
-  training: $Enums.Training | null
   fullName: string | null
   phone: string | null
   email: string | null
@@ -61,7 +60,6 @@ export type RegistrationMinAggregateOutputType = {
 export type RegistrationMaxAggregateOutputType = {
   id: number | null
   registrationNo: string | null
-  training: $Enums.Training | null
   fullName: string | null
   phone: string | null
   email: string | null
@@ -83,7 +81,6 @@ export type RegistrationMaxAggregateOutputType = {
 export type RegistrationCountAggregateOutputType = {
   id: number
   registrationNo: number
-  training: number
   fullName: number
   phone: number
   email: number
@@ -117,7 +114,6 @@ export type RegistrationSumAggregateInputType = {
 export type RegistrationMinAggregateInputType = {
   id?: true
   registrationNo?: true
-  training?: true
   fullName?: true
   phone?: true
   email?: true
@@ -139,7 +135,6 @@ export type RegistrationMinAggregateInputType = {
 export type RegistrationMaxAggregateInputType = {
   id?: true
   registrationNo?: true
-  training?: true
   fullName?: true
   phone?: true
   email?: true
@@ -161,7 +156,6 @@ export type RegistrationMaxAggregateInputType = {
 export type RegistrationCountAggregateInputType = {
   id?: true
   registrationNo?: true
-  training?: true
   fullName?: true
   phone?: true
   email?: true
@@ -270,7 +264,6 @@ export type RegistrationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 export type RegistrationGroupByOutputType = {
   id: number
   registrationNo: string
-  training: $Enums.Training
   fullName: string
   phone: string
   email: string | null
@@ -315,7 +308,6 @@ export type RegistrationWhereInput = {
   NOT?: Prisma.RegistrationWhereInput | Prisma.RegistrationWhereInput[]
   id?: Prisma.IntFilter<"Registration"> | number
   registrationNo?: Prisma.StringFilter<"Registration"> | string
-  training?: Prisma.EnumTrainingFilter<"Registration"> | $Enums.Training
   fullName?: Prisma.StringFilter<"Registration"> | string
   phone?: Prisma.StringFilter<"Registration"> | string
   email?: Prisma.StringNullableFilter<"Registration"> | string | null
@@ -332,12 +324,12 @@ export type RegistrationWhereInput = {
   status?: Prisma.EnumRegistrationStatusFilter<"Registration"> | $Enums.RegistrationStatus
   createdAt?: Prisma.DateTimeFilter<"Registration"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Registration"> | Date | string
+  trainings?: Prisma.RegistrationTrainingListRelationFilter
 }
 
 export type RegistrationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   registrationNo?: Prisma.SortOrder
-  training?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -354,6 +346,7 @@ export type RegistrationOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  trainings?: Prisma.RegistrationTrainingOrderByRelationAggregateInput
   _relevance?: Prisma.RegistrationOrderByRelevanceInput
 }
 
@@ -364,7 +357,6 @@ export type RegistrationWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.RegistrationWhereInput | Prisma.RegistrationWhereInput[]
   OR?: Prisma.RegistrationWhereInput[]
   NOT?: Prisma.RegistrationWhereInput | Prisma.RegistrationWhereInput[]
-  training?: Prisma.EnumTrainingFilter<"Registration"> | $Enums.Training
   fullName?: Prisma.StringFilter<"Registration"> | string
   email?: Prisma.StringNullableFilter<"Registration"> | string | null
   age?: Prisma.IntFilter<"Registration"> | number
@@ -380,12 +372,12 @@ export type RegistrationWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumRegistrationStatusFilter<"Registration"> | $Enums.RegistrationStatus
   createdAt?: Prisma.DateTimeFilter<"Registration"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Registration"> | Date | string
+  trainings?: Prisma.RegistrationTrainingListRelationFilter
 }, "id" | "registrationNo" | "phone">
 
 export type RegistrationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   registrationNo?: Prisma.SortOrder
-  training?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -415,7 +407,6 @@ export type RegistrationScalarWhereWithAggregatesInput = {
   NOT?: Prisma.RegistrationScalarWhereWithAggregatesInput | Prisma.RegistrationScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Registration"> | number
   registrationNo?: Prisma.StringWithAggregatesFilter<"Registration"> | string
-  training?: Prisma.EnumTrainingWithAggregatesFilter<"Registration"> | $Enums.Training
   fullName?: Prisma.StringWithAggregatesFilter<"Registration"> | string
   phone?: Prisma.StringWithAggregatesFilter<"Registration"> | string
   email?: Prisma.StringNullableWithAggregatesFilter<"Registration"> | string | null
@@ -436,7 +427,6 @@ export type RegistrationScalarWhereWithAggregatesInput = {
 
 export type RegistrationCreateInput = {
   registrationNo: string
-  training?: $Enums.Training
   fullName: string
   phone: string
   email?: string | null
@@ -453,12 +443,12 @@ export type RegistrationCreateInput = {
   status?: $Enums.RegistrationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  trainings?: Prisma.RegistrationTrainingCreateNestedManyWithoutRegistrationInput
 }
 
 export type RegistrationUncheckedCreateInput = {
   id?: number
   registrationNo: string
-  training?: $Enums.Training
   fullName: string
   phone: string
   email?: string | null
@@ -475,11 +465,11 @@ export type RegistrationUncheckedCreateInput = {
   status?: $Enums.RegistrationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  trainings?: Prisma.RegistrationTrainingUncheckedCreateNestedManyWithoutRegistrationInput
 }
 
 export type RegistrationUpdateInput = {
   registrationNo?: Prisma.StringFieldUpdateOperationsInput | string
-  training?: Prisma.EnumTrainingFieldUpdateOperationsInput | $Enums.Training
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -496,12 +486,12 @@ export type RegistrationUpdateInput = {
   status?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  trainings?: Prisma.RegistrationTrainingUpdateManyWithoutRegistrationNestedInput
 }
 
 export type RegistrationUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   registrationNo?: Prisma.StringFieldUpdateOperationsInput | string
-  training?: Prisma.EnumTrainingFieldUpdateOperationsInput | $Enums.Training
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -518,12 +508,12 @@ export type RegistrationUncheckedUpdateInput = {
   status?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  trainings?: Prisma.RegistrationTrainingUncheckedUpdateManyWithoutRegistrationNestedInput
 }
 
 export type RegistrationCreateManyInput = {
   id?: number
   registrationNo: string
-  training?: $Enums.Training
   fullName: string
   phone: string
   email?: string | null
@@ -544,7 +534,6 @@ export type RegistrationCreateManyInput = {
 
 export type RegistrationUpdateManyMutationInput = {
   registrationNo?: Prisma.StringFieldUpdateOperationsInput | string
-  training?: Prisma.EnumTrainingFieldUpdateOperationsInput | $Enums.Training
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -566,7 +555,6 @@ export type RegistrationUpdateManyMutationInput = {
 export type RegistrationUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   registrationNo?: Prisma.StringFieldUpdateOperationsInput | string
-  training?: Prisma.EnumTrainingFieldUpdateOperationsInput | $Enums.Training
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -594,7 +582,6 @@ export type RegistrationOrderByRelevanceInput = {
 export type RegistrationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   registrationNo?: Prisma.SortOrder
-  training?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -621,7 +608,6 @@ export type RegistrationAvgOrderByAggregateInput = {
 export type RegistrationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   registrationNo?: Prisma.SortOrder
-  training?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -643,7 +629,6 @@ export type RegistrationMaxOrderByAggregateInput = {
 export type RegistrationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   registrationNo?: Prisma.SortOrder
-  training?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -667,12 +652,13 @@ export type RegistrationSumOrderByAggregateInput = {
   age?: Prisma.SortOrder
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
+export type RegistrationScalarRelationFilter = {
+  is?: Prisma.RegistrationWhereInput
+  isNot?: Prisma.RegistrationWhereInput
 }
 
-export type EnumTrainingFieldUpdateOperationsInput = {
-  set?: $Enums.Training
+export type StringFieldUpdateOperationsInput = {
+  set?: string
 }
 
 export type NullableStringFieldUpdateOperationsInput = {
@@ -703,12 +689,152 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type RegistrationCreateNestedOneWithoutTrainingsInput = {
+  create?: Prisma.XOR<Prisma.RegistrationCreateWithoutTrainingsInput, Prisma.RegistrationUncheckedCreateWithoutTrainingsInput>
+  connectOrCreate?: Prisma.RegistrationCreateOrConnectWithoutTrainingsInput
+  connect?: Prisma.RegistrationWhereUniqueInput
+}
+
+export type RegistrationUpdateOneRequiredWithoutTrainingsNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistrationCreateWithoutTrainingsInput, Prisma.RegistrationUncheckedCreateWithoutTrainingsInput>
+  connectOrCreate?: Prisma.RegistrationCreateOrConnectWithoutTrainingsInput
+  upsert?: Prisma.RegistrationUpsertWithoutTrainingsInput
+  connect?: Prisma.RegistrationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RegistrationUpdateToOneWithWhereWithoutTrainingsInput, Prisma.RegistrationUpdateWithoutTrainingsInput>, Prisma.RegistrationUncheckedUpdateWithoutTrainingsInput>
+}
+
+export type RegistrationCreateWithoutTrainingsInput = {
+  registrationNo: string
+  fullName: string
+  phone: string
+  email?: string | null
+  age: number
+  gender: $Enums.Gender
+  province: string
+  district: string
+  municipality: string
+  address?: string | null
+  education: string
+  referralSource?: string | null
+  hasExperience?: boolean
+  experienceNote?: string | null
+  status?: $Enums.RegistrationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type RegistrationUncheckedCreateWithoutTrainingsInput = {
+  id?: number
+  registrationNo: string
+  fullName: string
+  phone: string
+  email?: string | null
+  age: number
+  gender: $Enums.Gender
+  province: string
+  district: string
+  municipality: string
+  address?: string | null
+  education: string
+  referralSource?: string | null
+  hasExperience?: boolean
+  experienceNote?: string | null
+  status?: $Enums.RegistrationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type RegistrationCreateOrConnectWithoutTrainingsInput = {
+  where: Prisma.RegistrationWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistrationCreateWithoutTrainingsInput, Prisma.RegistrationUncheckedCreateWithoutTrainingsInput>
+}
+
+export type RegistrationUpsertWithoutTrainingsInput = {
+  update: Prisma.XOR<Prisma.RegistrationUpdateWithoutTrainingsInput, Prisma.RegistrationUncheckedUpdateWithoutTrainingsInput>
+  create: Prisma.XOR<Prisma.RegistrationCreateWithoutTrainingsInput, Prisma.RegistrationUncheckedCreateWithoutTrainingsInput>
+  where?: Prisma.RegistrationWhereInput
+}
+
+export type RegistrationUpdateToOneWithWhereWithoutTrainingsInput = {
+  where?: Prisma.RegistrationWhereInput
+  data: Prisma.XOR<Prisma.RegistrationUpdateWithoutTrainingsInput, Prisma.RegistrationUncheckedUpdateWithoutTrainingsInput>
+}
+
+export type RegistrationUpdateWithoutTrainingsInput = {
+  registrationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  age?: Prisma.IntFieldUpdateOperationsInput | number
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  province?: Prisma.StringFieldUpdateOperationsInput | string
+  district?: Prisma.StringFieldUpdateOperationsInput | string
+  municipality?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.StringFieldUpdateOperationsInput | string
+  referralSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasExperience?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  experienceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RegistrationUncheckedUpdateWithoutTrainingsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  registrationNo?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  age?: Prisma.IntFieldUpdateOperationsInput | number
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  province?: Prisma.StringFieldUpdateOperationsInput | string
+  district?: Prisma.StringFieldUpdateOperationsInput | string
+  municipality?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.StringFieldUpdateOperationsInput | string
+  referralSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasExperience?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  experienceNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type RegistrationCountOutputType
+ */
+
+export type RegistrationCountOutputType = {
+  trainings: number
+}
+
+export type RegistrationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  trainings?: boolean | RegistrationCountOutputTypeCountTrainingsArgs
+}
+
+/**
+ * RegistrationCountOutputType without action
+ */
+export type RegistrationCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistrationCountOutputType
+   */
+  select?: Prisma.RegistrationCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * RegistrationCountOutputType without action
+ */
+export type RegistrationCountOutputTypeCountTrainingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RegistrationTrainingWhereInput
+}
 
 
 export type RegistrationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   registrationNo?: boolean
-  training?: boolean
   fullName?: boolean
   phone?: boolean
   email?: boolean
@@ -725,6 +851,8 @@ export type RegistrationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  trainings?: boolean | Prisma.Registration$trainingsArgs<ExtArgs>
+  _count?: boolean | Prisma.RegistrationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["registration"]>
 
 
@@ -732,7 +860,6 @@ export type RegistrationSelect<ExtArgs extends runtime.Types.Extensions.Internal
 export type RegistrationSelectScalar = {
   id?: boolean
   registrationNo?: boolean
-  training?: boolean
   fullName?: boolean
   phone?: boolean
   email?: boolean
@@ -751,15 +878,20 @@ export type RegistrationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type RegistrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "registrationNo" | "training" | "fullName" | "phone" | "email" | "age" | "gender" | "province" | "district" | "municipality" | "address" | "education" | "referralSource" | "hasExperience" | "experienceNote" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["registration"]>
+export type RegistrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "registrationNo" | "fullName" | "phone" | "email" | "age" | "gender" | "province" | "district" | "municipality" | "address" | "education" | "referralSource" | "hasExperience" | "experienceNote" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["registration"]>
+export type RegistrationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  trainings?: boolean | Prisma.Registration$trainingsArgs<ExtArgs>
+  _count?: boolean | Prisma.RegistrationCountOutputTypeDefaultArgs<ExtArgs>
+}
 
 export type $RegistrationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Registration"
-  objects: {}
+  objects: {
+    trainings: Prisma.$RegistrationTrainingPayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     registrationNo: string
-    training: $Enums.Training
     fullName: string
     phone: string
     email: string | null
@@ -1116,6 +1248,7 @@ readonly fields: RegistrationFieldRefs;
  */
 export interface Prisma__RegistrationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  trainings<T extends Prisma.Registration$trainingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Registration$trainingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistrationTrainingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1147,7 +1280,6 @@ export interface Prisma__RegistrationClient<T, Null = never, ExtArgs extends run
 export interface RegistrationFieldRefs {
   readonly id: Prisma.FieldRef<"Registration", 'Int'>
   readonly registrationNo: Prisma.FieldRef<"Registration", 'String'>
-  readonly training: Prisma.FieldRef<"Registration", 'Training'>
   readonly fullName: Prisma.FieldRef<"Registration", 'String'>
   readonly phone: Prisma.FieldRef<"Registration", 'String'>
   readonly email: Prisma.FieldRef<"Registration", 'String'>
@@ -1181,6 +1313,10 @@ export type RegistrationFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.
    */
   omit?: Prisma.RegistrationOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationInclude<ExtArgs> | null
+  /**
    * Filter, which Registration to fetch.
    */
   where: Prisma.RegistrationWhereUniqueInput
@@ -1199,6 +1335,10 @@ export type RegistrationFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Exte
    */
   omit?: Prisma.RegistrationOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationInclude<ExtArgs> | null
+  /**
    * Filter, which Registration to fetch.
    */
   where: Prisma.RegistrationWhereUniqueInput
@@ -1216,6 +1356,10 @@ export type RegistrationFindFirstArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the Registration
    */
   omit?: Prisma.RegistrationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationInclude<ExtArgs> | null
   /**
    * Filter, which Registration to fetch.
    */
@@ -1265,6 +1409,10 @@ export type RegistrationFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Exten
    */
   omit?: Prisma.RegistrationOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationInclude<ExtArgs> | null
+  /**
    * Filter, which Registration to fetch.
    */
   where?: Prisma.RegistrationWhereInput
@@ -1312,6 +1460,10 @@ export type RegistrationFindManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the Registration
    */
   omit?: Prisma.RegistrationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationInclude<ExtArgs> | null
   /**
    * Filter, which Registrations to fetch.
    */
@@ -1361,6 +1513,10 @@ export type RegistrationCreateArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   omit?: Prisma.RegistrationOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationInclude<ExtArgs> | null
+  /**
    * The data needed to create a Registration.
    */
   data: Prisma.XOR<Prisma.RegistrationCreateInput, Prisma.RegistrationUncheckedCreateInput>
@@ -1389,6 +1545,10 @@ export type RegistrationUpdateArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the Registration
    */
   omit?: Prisma.RegistrationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationInclude<ExtArgs> | null
   /**
    * The data needed to update a Registration.
    */
@@ -1430,6 +1590,10 @@ export type RegistrationUpsertArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   omit?: Prisma.RegistrationOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationInclude<ExtArgs> | null
+  /**
    * The filter to search for the Registration to update in case it exists.
    */
   where: Prisma.RegistrationWhereUniqueInput
@@ -1456,6 +1620,10 @@ export type RegistrationDeleteArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   omit?: Prisma.RegistrationOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationInclude<ExtArgs> | null
+  /**
    * Filter which Registration to delete.
    */
   where: Prisma.RegistrationWhereUniqueInput
@@ -1476,6 +1644,30 @@ export type RegistrationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * Registration.trainings
+ */
+export type Registration$trainingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistrationTraining
+   */
+  select?: Prisma.RegistrationTrainingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistrationTraining
+   */
+  omit?: Prisma.RegistrationTrainingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationTrainingInclude<ExtArgs> | null
+  where?: Prisma.RegistrationTrainingWhereInput
+  orderBy?: Prisma.RegistrationTrainingOrderByWithRelationInput | Prisma.RegistrationTrainingOrderByWithRelationInput[]
+  cursor?: Prisma.RegistrationTrainingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RegistrationTrainingScalarFieldEnum | Prisma.RegistrationTrainingScalarFieldEnum[]
+}
+
+/**
  * Registration without action
  */
 export type RegistrationDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1487,4 +1679,8 @@ export type RegistrationDefaultArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the Registration
    */
   omit?: Prisma.RegistrationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationInclude<ExtArgs> | null
 }

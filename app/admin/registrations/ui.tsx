@@ -3,6 +3,13 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+type TrainingChoice = {
+  trainingId: number;
+  training: string;
+  locationId: number;
+  location: string;
+};
+
 type Registration = {
   id: number;
   registrationNo: string;
@@ -11,7 +18,7 @@ type Registration = {
   email: string | null;
   district: string;
   municipality: string;
-  training: string;
+  trainings: TrainingChoice[];
   status: string;
   createdAt: string;
 };
@@ -24,6 +31,21 @@ type RegistrationDetail = Registration & {
   education: string;
   hasExperience: boolean;
   experienceNote: string | null;
+};
+
+type FilterOptions = {
+  trainings: {
+    id: number;
+    name: string;
+    locations: {
+      id: number;
+      name: string;
+    }[];
+  }[];
+  locations: {
+    id: number;
+    name: string;
+  }[];
 };
 
 const statusOptions = ["PENDING", "SHORTLISTED", "SELECTED", "REJECTED"];
@@ -42,6 +64,12 @@ export default function RegistrationsDashboard() {
   const [selected, setSelected] = useState<RegistrationDetail | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
+  const [trainingFilter, setTrainingFilter] = useState("ALL");
+  const [locationFilter, setLocationFilter] = useState("ALL");
+  const [options, setOptions] = useState<FilterOptions>({
+    trainings: [],
+    locations: [],
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -52,10 +80,15 @@ export default function RegistrationsDashboard() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(
-        `/api/admin/registrations?q=${encodeURIComponent(search)}&status=${filter}`,
-        { cache: "no-store" },
-      );
+      const params = new URLSearchParams({
+        q: search,
+        status: filter,
+        training: trainingFilter,
+        location: locationFilter,
+      });
+      const response = await fetch(`/api/admin/registrations?${params}`, {
+        cache: "no-store",
+      });
       if (response.status === 401) {
         router.push("/admin/login");
         return;
@@ -67,12 +100,50 @@ export default function RegistrationsDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [search, filter]);
+  }, [search, filter, trainingFilter, locationFilter]);
 
   useEffect(() => {
     const timer = setTimeout(() => void loadRegistrations(), 250);
     return () => clearTimeout(timer);
   }, [loadRegistrations]);
+
+  // Training / location choices for the filters
+  useEffect(() => {
+    void (async () => {
+      try {
+        const response = await fetch("/api/admin/training-filters", {
+          cache: "no-store",
+        });
+        if (response.ok) setOptions(await response.json());
+      } catch {
+        // the filters simply stay empty; the list itself still works
+      }
+    })();
+  }, []);
+
+  const locationChoices =
+    trainingFilter === "ALL"
+      ? options.locations
+      : (options.trainings.find((t) => t.id === Number(trainingFilter))
+          ?.locations ?? []);
+
+  function changeTraining(value: string) {
+    setTrainingFilter(value);
+    setLocationFilter("ALL");
+  }
+
+  const hasFilters =
+    search !== "" ||
+    filter !== "ALL" ||
+    trainingFilter !== "ALL" ||
+    locationFilter !== "ALL";
+
+  function clearFilters() {
+    setSearch("");
+    setFilter("ALL");
+    setTrainingFilter("ALL");
+    setLocationFilter("ALL");
+  }
 
   async function viewRegistration(id: number) {
     setError("");
@@ -149,25 +220,75 @@ export default function RegistrationsDashboard() {
         </header>
 
         <section className="rounded-xl border border-[#d6e3f3] border-t-4 border-t-[#ffd60a] bg-white p-4 shadow-sm">
-          <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+          <div className="mb-4 space-y-2">
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by name, phone or registration no."
-              className={`${inputClass} flex-1`}
+              className={`${inputClass} w-full`}
             />
-            <select
-              value={filter}
-              onChange={(event) => setFilter(event.target.value)}
-              className={inputClass}
-            >
-              <option value="ALL">All Status</option>
-              {statusOptions.map((status) => (
-                <option key={status} value={status}>
-                  {statusLabel[status]}
-                </option>
-              ))}
-            </select>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <select
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+                aria-label="Filter by status"
+                className={`${inputClass} min-w-0`}
+              >
+                <option value="ALL">All Status</option>
+                {statusOptions.map((status) => (
+                  <option key={status} value={status}>
+                    {statusLabel[status]}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={trainingFilter}
+                onChange={(event) => changeTraining(event.target.value)}
+                aria-label="Filter by training"
+                className={`${inputClass} min-w-0`}
+              >
+                <option value="ALL">All Trainings</option>
+
+                {options.trainings.map((training) => (
+                  <option key={training.id} value={training.id}>
+                    {training.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={locationFilter}
+                onChange={(event) => setLocationFilter(event.target.value)}
+                aria-label="Filter by training location"
+                className={`${inputClass} min-w-0`}
+              >
+                <option value="ALL">All Locations</option>
+
+                {locationChoices.map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={clearFilters}
+                disabled={!hasFilters}
+                className="h-10 rounded-lg border border-[#c8d7e9] bg-white px-3 text-sm font-semibold text-[#173c70] hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Clear filters
+              </button>
+            </div>
+
+            {!loading && (
+              <p className="text-xs text-slate-500">
+                {registrations.length}{" "}
+                {registrations.length === 1 ? "applicant" : "applicants"}
+              </p>
+            )}
           </div>
 
           {error && (
@@ -177,13 +298,14 @@ export default function RegistrationsDashboard() {
           )}
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-sm">
+            <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="border-b border-[#d6e3f3] bg-[#f5f9ff] text-xs text-[#52647f]">
                 <tr>
                   <th className="px-3 py-3 font-semibold">Reg. No.</th>
                   <th className="px-3 py-3 font-semibold">Applicant</th>
                   <th className="px-3 py-3 font-semibold">Phone</th>
-                  <th className="px-3 py-3 font-semibold">Location</th>
+                  <th className="px-3 py-3 font-semibold">Address</th>
+                  <th className="px-3 py-3 font-semibold">Trainings</th>
                   <th className="px-3 py-3 font-semibold">Status</th>
                   <th className="px-3 py-3 font-semibold">Date</th>
                   <th className="px-3 py-3"></th>
@@ -193,7 +315,7 @@ export default function RegistrationsDashboard() {
                 {loading ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="px-3 py-8 text-center text-slate-500"
                     >
                       Loading...
@@ -202,7 +324,7 @@ export default function RegistrationsDashboard() {
                 ) : registrations.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="px-3 py-8 text-center text-slate-500"
                     >
                       No registrations found.
@@ -227,6 +349,19 @@ export default function RegistrationsDashboard() {
                       </td>
                       <td className="px-3 py-3 text-slate-600">
                         {item.municipality}, {item.district}
+                      </td>
+                      <td className="px-3 py-3">
+                        {item.trainings.map((t) => (
+                          <p
+                            key={t.trainingId}
+                            className="text-xs leading-5 text-slate-600"
+                          >
+                            <span className="font-semibold text-[#173c70]">
+                              {t.training}
+                            </span>{" "}
+                            · {t.location}
+                          </p>
+                        ))}
                       </td>
                       <td className="px-3 py-3">
                         <span className="rounded-full bg-[#eaf4ff] px-2.5 py-1 text-xs font-medium text-[#0a4da3]">
@@ -291,7 +426,6 @@ export default function RegistrationsDashboard() {
                   ["Municipality", selected.municipality],
                   ["Address", selected.address || "Not provided"],
                   ["Education", selected.education],
-                  ["Training", selected.training.replaceAll("_", " ")],
                   ["Experience", selected.hasExperience ? "Yes" : "No"],
                   [
                     "Experience details",
@@ -306,6 +440,25 @@ export default function RegistrationsDashboard() {
                   </p>
                 </div>
               ))}
+            </div>
+
+            <div className="border-t border-[#e5edf7] px-5 py-4">
+              <p className="text-xs text-slate-500">Training programs</p>
+              <ul className="mt-2 space-y-2">
+                {selected.trainings.map((t) => (
+                  <li
+                    key={t.trainingId}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f5f9ff] px-3 py-2 text-sm"
+                  >
+                    <span className="font-semibold text-[#173c70]">
+                      {t.training}
+                    </span>
+                    <span className="rounded-full bg-[#eaf4ff] px-2.5 py-1 text-xs font-medium text-[#0a4da3]">
+                      {t.location}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <div className="border-t border-[#e5edf7] px-5 py-4">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import provincesData from "@/app/data/provinces.json";
@@ -11,7 +11,9 @@ import {
   registrationSchema,
   toFieldErrors,
 } from "@/lib/validation";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import type { TrainingOption } from "@/lib/training-types";
+import { FaFacebookF, FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa";
 
 type Errors = Record<string, string>;
 
@@ -42,12 +44,24 @@ const provinces = provincesData as Province[];
 const districtsDataList = districtsData as District[];
 const localLevels = municipalitiesData as LocalLevel[];
 
-const TRAINING_OPTIONS = [
-  { value: "HOME_APPLIANCE", label: "Home Appliance (Banepa)" },
-  { value: "AC_HVAC", label: "AC/HVAC (Lokanthali, Thimi)" },
-];
+// Move keyboard focus to the error that appears first on the page
+function focusFirstError(keys: string[]) {
+  const els = keys
+    .map((key) => document.getElementById(key))
+    .filter((el): el is HTMLElement => !!el);
 
-export default function RegistrationForm() {
+  els.sort((a, b) =>
+    a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+  );
+
+  els[0]?.focus();
+}
+
+export default function RegistrationForm({
+  trainings,
+}: {
+  trainings: TrainingOption[];
+}) {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
   if (!siteKey) {
@@ -66,6 +80,20 @@ export default function RegistrationForm() {
   const [selectedMunicipality, setSelectedMunicipality] = useState("");
 
   const [token, setToken] = useState("");
+  const turnstileRef = useRef<TurnstileInstance>(null);
+
+  // trainingId -> chosen locationId. A key that exists means the training is ticked;
+  // an empty string means ticked but no location chosen yet. Each training keeps its own choice.
+  const [selection, setSelection] = useState<Record<string, string>>(() => {
+    // Only one training on offer: start with it ticked (and its location, if it has just one)
+    if (trainings.length === 1) {
+      const only = trainings[0];
+      return {
+        [only.id]: only.locations.length === 1 ? only.locations[0].id : "",
+      };
+    }
+    return {};
+  });
 
   const districts = useMemo(
     () =>
@@ -104,6 +132,33 @@ export default function RegistrationForm() {
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
   });
 
+  function clearError(key: string) {
+    setErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }
+
+  function toggleTraining(training: TrainingOption) {
+    setSelection((prev) => {
+      const next = { ...prev };
+      if (training.id in next) delete next[training.id];
+      else
+        next[training.id] =
+          training.locations.length === 1 ? training.locations[0].id : "";
+      return next;
+    });
+    clearError("trainings");
+    clearError(`training-${training.id}`);
+  }
+
+  function chooseLocation(trainingId: string, locationId: string) {
+    setSelection((prev) => ({ ...prev, [trainingId]: locationId }));
+    clearError(`training-${trainingId}`);
+  }
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFormError("");
@@ -113,6 +168,12 @@ export default function RegistrationForm() {
       return;
     }
     const fd = new FormData(e.currentTarget);
+
+    // Every ticked training needs exactly one location
+    const ticked = trainings.filter((t) => t.id in selection);
+    const pairs = ticked
+      .filter((t) => selection[t.id])
+      .map((t) => ({ training_id: t.id, location_id: selection[t.id] }));
 
     const payload = {
       fullName: fd.get("fullName"),
@@ -134,7 +195,7 @@ export default function RegistrationForm() {
       address: fd.get("streetAddress"),
       education: fd.get("education"),
       referralSource: fd.get("referralSource") ?? "",
-      training: fd.get("training"),
+      trainings: pairs,
 
       hasExperience,
       experienceNote: hasExperience
@@ -148,17 +209,22 @@ export default function RegistrationForm() {
 
     const check = registrationSchema.safeParse(payload);
 
-    if (!check.success) {
-      const fieldErrors = toFieldErrors(check.error);
+    const fieldErrors: Errors = check.success ? {} : toFieldErrors(check.error);
+
+    // Per-training messages replace the generic "select at least one" when something is ticked
+    if (ticked.length > 0) delete fieldErrors.trainings;
+    for (const t of ticked) {
+      if (!selection[t.id])
+        fieldErrors[`training-${t.id}`] = `Choose one location for ${t.name}`;
+    }
+
+    if (Object.keys(fieldErrors).length > 0) {
       setErrors(fieldErrors);
-      console.log(errors);
-
-      const firstError = Object.keys(fieldErrors)[0];
-
-      document.getElementById(firstError)?.focus();
-
+      focusFirstError(Object.keys(fieldErrors));
       return;
     }
+
+    if (!check.success) return; // not reachable, narrows the type
 
     setErrors({});
     setSubmitting(true);
@@ -192,42 +258,162 @@ export default function RegistrationForm() {
         "Could not reach the server. Check your internet connection and try again.",
       );
     } finally {
+      // A captcha token works only once, so ask for a fresh one after every attempt
+      turnstileRef.current?.reset();
+      setToken("");
       setSubmitting(false);
     }
+  }
+
+  if (trainings.length === 0) {
+    return (
+      <div
+        className="rounded-2xl border border-[#d6e3f3] border-t-[7px] border-t-[#ffd60a] bg-white p-6 shadow-xl shadow-blue-900/10"
+        role="status"
+      >
+        <h2 className="text-2xl font-bold text-[#052f6b]">
+          Registration is closed
+        </h2>
+        <p className="mt-2 text-sm text-[#3a4d6b]">
+          There are no trainings open for registration right now. Please check
+          back soon.
+        </p>
+      </div>
+    );
   }
 
   if (doneId !== null) {
     return (
       <div
-        className="rounded-2xl border border-[#d6e3f3] border-t-8 border-t-[#ffd60a] bg-white p-6 shadow-xl shadow-blue-900/10 sm:p-9"
+        className="mx-auto max-w-xl overflow-hidden rounded-3xl border border-[#dce7f5] border-t-[6px] border-t-[#ffd60a] bg-white shadow-xl shadow-blue-900/10"
         role="status"
       >
-        <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#eaf4ff] text-3xl font-bold text-[#0a4da3]">
-          ✓
+        {/* Success Header */}
+        <div className="px-6 pb-7 pt-9 text-center sm:px-9">
+          <div className="mx-auto mb-5 flex h-19 w-19 items-center justify-center rounded-full bg-green-50 ring-8 ring-green-50/50">
+            <span className="text-5xl font-bold text-green-600">✓</span>
+          </div>
+
+          <span className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-green-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+            Registration Successful
+          </span>
+
+          <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-[#073b82] sm:text-3xl">
+            Thank You for Registering!
+          </h2>
+
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#64748b]">
+            Thank you for downloading the Xittoo Sewa app and registering for
+            our Free Technician Training Program. Your application has been
+            successfully submitted!
+          </p>
         </div>
 
-        <h2 className="text-2xl font-bold text-[#0a4da3] sm:text-3xl">
-          You are registered!
-        </h2>
+        {/* Registration Number */}
+        <div className="mx-6 rounded-2xl border border-blue-100 bg-linear-to-br from-[#edf6ff] to-[#f8fbff] p-6 text-center sm:mx-9">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#64748b]">
+            Your Registration Number
+          </p>
 
-        <p className="mt-3 text-sm leading-relaxed text-[#52647f]">
-          Thank you for registering with Xittoo Sewa! Our team will review your
-          application and contact you at the phone number you provided if you
-          are selected. We will also guide you through the next steps of the
-          Banepa training program.
-        </p>
+          <p className="mt-3 text-3xl font-black tracking-normal text-[#073b82]">
+            {String(doneId).padStart(4, "0")}
+          </p>
 
-        {doneId && (
-          <div className="mt-6 rounded-xl bg-[#eaf4ff] p-4">
-            <p className="text-xs font-semibold text-[#52647f]">
-              Your registration number
-            </p>
+          <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-[#ffd60a]" />
 
-            <p className="mt-1 text-2xl font-bold tracking-wider text-[#052f6b]">
-              {String(doneId).padStart(4, "0")}
+          <p className="mt-3 text-xs text-slate-500">
+            Keep this number safe for future reference.
+          </p>
+        </div>
+
+        <div className="mx-6 mt-5 rounded-2xl border border-amber-200 bg-[#fffbea] p-5 sm:mx-9">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-xl">
+              📢
+            </div>
+
+            <h3 className="text-sm font-extrabold text-[#073b82]">
+              Stay Updated on Selection Results!
+            </h3>
+          </div>
+
+          <p className="mt-3 text-sm leading-6 text-slate-600">
+            Our team will review your application. Selection results and further
+            training updates will be announced through the Xittoo Sewa app and
+            our official social media pages.
+          </p>
+
+          <p className="mt-3 text-xs leading-5 text-[#64748b]">
+            <span className="font-bold text-[#173c70]">
+              Selection Criteria:
+            </span>{" "}
+            Please download the Xittoo Sewa app and follow at least one of our
+            official social media pages to stay eligible for selection.
+          </p>
+        </div>
+
+        {/* Social Media Links */}
+        <div className="px-6 pb-7 pt-7 sm:px-9">
+          <h3 className="mb-2 text-center text-base font-extrabold text-[#073b82]">
+            Follow Xittoo Sewa
+          </h3>
+
+          <p className="mb-5 text-center text-xs text-slate-500">
+            Stay connected for announcements and updates.
+          </p>
+
+          <div className="flex items-center justify-center gap-4">
+            <a
+              href="https://www.facebook.com/xittootech"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1877F2] text-xl text-white shadow-md transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <FaFacebookF />
+            </a>
+
+            <a
+              href="https://www.instagram.com/xittoo"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-tr from-yellow-400 via-pink-500 to-purple-600 text-xl text-white shadow-md transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <FaInstagram />
+            </a>
+
+            <a
+              href="https://www.tiktok.com/@xittootech"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok"
+              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-black text-xl text-white shadow-md transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <FaTiktok />
+            </a>
+
+            <a
+              href="https://www.youtube.com/@xittootech"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="YouTube"
+              className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FF0000] text-xl text-white shadow-md transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <FaYoutube />
+            </a>
+          </div>
+
+          {/* Footer */}
+          <div className="mt-7 border-t border-slate-100 pt-6 text-center">
+            <p className="text-sm font-extrabold text-[#0a4da3]">Team Xittoo</p>
+
+            <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+              Skills • Services • Opportunities
             </p>
           </div>
-        )}
+        </div>
       </div>
     );
   }
@@ -464,31 +650,121 @@ export default function RegistrationForm() {
           </div>
         </div>
 
-        <div>
-          <label htmlFor="training" className={labelClass}>
-            Training Program <span className="text-red-600">*</span>
-          </label>
+        <fieldset id="trainings" tabIndex={-1} className="min-w-0 outline-none">
+          <legend className={labelClass}>
+            Training programs <span className="text-red-600">*</span>
+          </legend>
 
-          <select
-            id="training"
-            name="training"
-            defaultValue=""
-            className={inputClass("training")}
-            {...a11y("training")}
-          >
-            <option value="" disabled>
-              Select a training program
-            </option>
+          {/* <p className="-mt-0.5 mb-2.5 text-xs leading-5 text-[#52647f]">
+            Tick one or more. For each one, choose the single location where you
+            will attend.
+          </p> */}
 
-            {TRAINING_OPTIONS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
+          <div className="space-y-2.5">
+            {trainings.map((training) => {
+              const ticked = training.id in selection;
+              const key = `training-${training.id}`;
 
-          {err("training")}
-        </div>
+              return (
+                <div
+                  key={training.id}
+                  id={key}
+                  tabIndex={-1}
+                  className={`rounded-xl border outline-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd60a] ${
+                    ticked
+                      ? "border-[#0a4da3] bg-[#eef5ff]"
+                      : "border-[#c8d7e9] bg-[#f9fcff]"
+                  }`}
+                >
+                  <label className="flex cursor-pointer items-start gap-3 p-3.5">
+                    <input
+                      type="checkbox"
+                      checked={ticked}
+                      onChange={() => toggleTraining(training)}
+                      className="peer sr-only"
+                    />
+
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 border-[#c8d7e9] bg-white text-transparent transition peer-checked:border-[#0a4da3] peer-checked:bg-[#0a4da3] peer-checked:text-[#ffd60a] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#ffd60a]"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-3.5 w-3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M5 12.5l4.5 4.5L19 7" />
+                      </svg>
+                    </span>
+
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold leading-snug text-[#052f6b]">
+                        {training.name}
+                      </span>
+
+                      {(training.duration || training.description) && (
+                        <span className="mt-0.5 block text-xs leading-5 text-[#52647f]">
+                          {[training.duration, training.description]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+
+                  {ticked && (
+                    <fieldset
+                      className="min-w-0 px-3.5 pb-3.5 sm:pl-11"
+                      aria-describedby={
+                        errors[key] ? `${key}-error` : undefined
+                      }
+                    >
+                      <legend className="mb-2 text-xs font-semibold text-[#173c70]">
+                        Location for this training
+                        {training.locations.length > 1 ? " (choose one)" : ""}
+                      </legend>
+
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {training.locations.map((location) => (
+                          <label key={location.id} className="cursor-pointer">
+                            <input
+                              type="radio"
+                              name={`location-${training.id}`}
+                              value={location.id}
+                              checked={selection[training.id] === location.id}
+                              onChange={() =>
+                                chooseLocation(training.id, location.id)
+                              }
+                              className="peer sr-only"
+                            />
+
+                            <span className="relative flex min-h-11 flex-col justify-center rounded-lg border border-[#c8d7e9] bg-white py-2 pl-10 pr-3 text-sm font-semibold text-[#173c70] transition before:absolute before:left-3 before:top-1/2 before:h-4 before:w-4 before:-translate-y-1/2 before:rounded-full before:border-2 before:border-[#c8d7e9] before:bg-white peer-checked:border-[#0a4da3] peer-checked:bg-[#e6f0ff] peer-checked:before:border-[5px] peer-checked:before:border-[#0a4da3] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#ffd60a]">
+                              {location.name}
+
+                              {location.address && (
+                                <span className="text-xs font-normal text-[#52647f]">
+                                  {location.address}
+                                </span>
+                              )}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+
+                      {err(key)}
+                    </fieldset>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {err("trainings")}
+        </fieldset>
 
         <div>
           <label htmlFor="education" className={labelClass}>
@@ -581,7 +857,7 @@ export default function RegistrationForm() {
 
             <span className="text-xs font-semibold text-[#52647f]">
               I confirm that the information provided above is correct and I can
-              attend the training in Banepa.{" "}
+              attend each selected training at the location I chose.{" "}
               {/* <span className="font-bold text-red-600">*</span> */}
             </span>
           </label>
@@ -599,6 +875,7 @@ export default function RegistrationForm() {
         )}
 
         <Turnstile
+          ref={turnstileRef}
           className="w-full"
           siteKey={siteKey}
           options={{
@@ -625,7 +902,7 @@ export default function RegistrationForm() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ffd60a] px-5 py-3 text-sm font-bold text-[#052f6b] shadow-[0_3px_0_#052f6b] transition hover:bg-[#ffca05] active:translate-y-[2px] active:shadow-none disabled:cursor-wait disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ffd60a] px-5 py-3 text-sm font-bold text-[#052f6b] shadow-[0_3px_0_#052f6b] transition hover:bg-[#ffca05] active:translate-y-0.5 active:shadow-none disabled:cursor-wait disabled:opacity-60"
           >
             {submitting ? (
               <>

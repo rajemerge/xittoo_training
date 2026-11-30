@@ -46,3 +46,23 @@ export { Prisma }
  * 
  */
 export type Registration = Prisma.RegistrationModel
+/**
+ * Model Training
+ * 
+ */
+export type Training = Prisma.TrainingModel
+/**
+ * Model Location
+ * 
+ */
+export type Location = Prisma.LocationModel
+/**
+ * Model TrainingLocation
+ * 
+ */
+export type TrainingLocation = Prisma.TrainingLocationModel
+/**
+ * Model RegistrationTraining
+ * 
+ */
+export type RegistrationTraining = Prisma.RegistrationTrainingModel
